@@ -4,7 +4,7 @@ on:
   pull_request:
 
 jobs:
-  lint-jobs:
+  lint-job:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -25,7 +25,7 @@ jobs:
       - name: Lint
         run: npm run lint
 
-  test-jobs:
+  test-job:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -46,7 +46,7 @@ jobs:
       - name: run test cases
         run: npm run test
 
-  build-jobs:
+  build-job:
     needs: [lint-jobs, test-jobs]
     runs-on: ubuntu-latest
     steps:
@@ -74,3 +74,15 @@ jobs:
           name: build
           path: dist
           retention-days: 7
+
+  deploy-job:
+    needs: [lint-job, test-job, build-job]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: "Install vercel"
+        run: npm i -g vercel
+      - name: deployment on vercel
+        run: vercel --prod --yes --token="${{secrets.VERCEL_TOKEN}}"
