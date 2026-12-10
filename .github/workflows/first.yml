@@ -4,7 +4,7 @@ on:
   pull_request:
 
 jobs:
-  first-jobs:
+  lint-jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -24,6 +24,46 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+  test-jobs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+
+      - name: "Setup node js in plateform "
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26.x"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: run test cases
+        run: npm run test
+
+  build-jobs:
+    needs: [lint-jobs, test-jobs]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+
+      - name: "Setup node js in plateform "
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26.x"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Build app
         run: npm run build
